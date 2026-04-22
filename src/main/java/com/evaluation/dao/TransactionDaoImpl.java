@@ -1,6 +1,6 @@
 package com.evaluation.dao;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -21,21 +21,27 @@ public class TransactionDaoImpl {
 	TransactionDao transactionDao;
 
 	public void updateAddress(TxnAddress addresses) {
-		TransactionDto entity = transactionDao.findOne(addresses.getTxnNumber());
+		TransactionDto entity = transactionDao.findById(addresses.getTxnNumber()).orElse(null);
+		if (entity == null) {
+			return;
+		}
 		entity.setLocationStatus(Status.DONE.toString());
 		entity.setLocationJson(addresses.getAddresses().getAddressLocateds().get(0).getAddress());
 		transactionDao.save(entity);
 	}
 
 	public void updateProperty(TxnProperty property) {
-		TransactionDto entity = transactionDao.findOne(property.getTxnNumber());
+		TransactionDto entity = transactionDao.findById(property.getTxnNumber()).orElse(null);
+		if (entity == null) {
+			return;
+		}
 		entity.setPropertyStatus(Status.DONE.toString());
 		entity.setPropertyJson(property.getBulkBean().getDisclaimer());
 		transactionDao.save(entity);
 	}
 
 	public Locations getAddress(int txnId) {
-		TransactionDto entity = transactionDao.findOne(txnId);
+		TransactionDto entity = transactionDao.findById(txnId).orElse(null);
 		Locations locationEntity = null;
 		if (null != entity) {
 			locationEntity = new Locations();
@@ -56,7 +62,7 @@ public class TransactionDaoImpl {
 	}
 
 	public Properties getProperty(int txnId) {
-		TransactionDto entity = transactionDao.findOne(txnId);
+		TransactionDto entity = transactionDao.findById(txnId).orElse(null);
 		Properties propertyEntity = null;
 		if (null != entity) {
 			propertyEntity = new Properties();
